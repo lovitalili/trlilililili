@@ -18,6 +18,9 @@ Website ini terdiri dari dua halaman.
 
 **2. Halaman untuk pemilik.** Halaman ini hanya bisa dibuka lewat email dan password, sehingga orang lain tidak bisa masuk sembarangan. Di dalamnya, pemilik bisa melihat semua pesanan dan menandai perkembangannya: *Baru*, *Diproses*, *Selesai*, atau *Batal*.
 
+<img width="638" height="431" alt="Screenshot 2026-12-13 195714" src="https://github.com/user-attachments/assets/40a3ea80-ccaf-436e-a866-cbd404edfc46" />
+
+
 ## Peralatan yang Digunakan
 
 Semua alat di bawah ini gratis dan cukup ramah untuk pemula:
