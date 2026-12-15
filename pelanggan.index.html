@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DapurManis - Pesan Kue</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff8f3;
+      color: #49352d;
+      line-height: 1.6;
+      text-align: center; /* semua tulisan di tengah */
+    }
+
+    .header {
+      background: #fff;
+      padding: 20px 8%;
+      display: flex;
+      flex-direction: column; /* logo & subjudul tersusun ke bawah, rata tengah */
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      border-bottom: 1px solid #f0e2d9;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #794a38;
+    }
+
+    .logo span {
+      color: #d58b69;
+    }
+
+    .header p {
+      color: #a17b68;
+      font-size: 13px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .tagline {
+      color: #c17c5d;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #754633;
+      margin-bottom: 10px;
+    }
+
+    .intro p:last-child {
+      color: #8b7467;
+      font-size: 14px;
+    }
+
+    .form-card {
+      background: #fff;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(100, 60, 40, 0.08);
+      text-align: center;
+    }
+
+    h2 {
+      color: #754633;
+      font-size: 23px;
+      margin-bottom: 5px;
+    }
+
+    .description {
+      font-size: 13px;
+      color: #9a8174;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 14px;
+      color: #754633;
+      margin-bottom: 7px;
+      text-align: center;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e7d8ce;
+      border-radius: 8px;
+      background: #fffdfb;
+      color: #49352d;
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center; /* teks isian & placeholder di tengah */
+      outline: none;
+    }
+
+    select {
+      text-align-last: center; /* pilihan dropdown di tengah */
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #b9a396;
+      text-align: center;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #c17c5d;
+      box-shadow: 0 0 0 3px rgba(193, 124, 93, 0.12);
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #a96548;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #854d37;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error {
+      display: block;
+      color: #d32f2f;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    #pesan {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .success {
+      color: #23834d;
+    }
+
+    .failed {
+      color: #d32f2f;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: #987c6c;
+      font-size: 13px;
+    }
+
+    /* Tampilan untuk layar HP */
+    @media screen and (max-width: 600px) {
+      .header {
+        padding: 16px 20px;
+      }
+
+      .container {
+        margin: 30px auto;
+        padding: 0 15px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .form-card {
+        padding: 22px 18px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      input, select, textarea {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">Dapur<span>Manis.</span></div>
+  <p>Homemade Cake &amp; Bakery</p>
+</header>
+
+<main class="container">
+
+  <section class="intro">
+    <p class="tagline">FRESH FROM OUR HOME</p>
+    <h1>Pesan Kue Favoritmu!</h1>
+    <p>
+      Dibuat dengan penuh cinta untuk menemani
+      setiap momen spesialmu.
+    </p>
+  </section>
+
+  <section class="form-card">
+
+    <h2>Formulir Pemesanan</h2>
+    <p class="description">
+      Silakan lengkapi data pesanan di bawah ini.
+    </p>
+
+    <form id="formPesanan">
+
+      <div class="form-group">
+        <label for="nama">Nama Pelanggan</label>
+        <input type="text" id="nama" name="nama"
+          placeholder="Masukkan nama lengkap"
+          minlength="3" maxlength="60" required>
+        <small class="error" id="errorNama"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="hp">Nomor WhatsApp</label>
+        <input type="tel" id="hp" name="hp"
+          placeholder="Contoh: 081234567890"
+          pattern="[0-9]{10,13}" maxlength="13" required>
+        <small class="error" id="errorHp"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="menu">Pilih Jenis Kue</label>
+        <select id="menu" name="menu" required>
+          <option value="">-- Pilih Kue --</option>
+          <option value="Brownies">Brownies</option>
+          <option value="Bolu">Bolu</option>
+          <option value="Cookies">Cookies</option>
+          <option value="Dessert Box">Dessert Box</option>
+        </select>
+        <small class="error" id="errorMenu"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="jumlah">Jumlah Pesanan</label>
+        <input type="number" id="jumlah" name="jumlah"
+          min="1" max="50" placeholder="1-50" required>
+        <small class="error" id="errorJumlah"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="tanggal">Tanggal Pengambilan</label>
+        <input type="date" id="tanggal" name="tanggal"
+          required>
+        <small class="error" id="errorTanggal"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="waktu">Waktu Pengambilan</label>
+        <input type="time" id="waktu" name="waktu" required>
+        <small class="error" id="errorWaktu"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="catatan">Catatan Tambahan</label>
+        <textarea id="catatan" name="catatan"
+          maxlength="300"
+          placeholder="Contoh: Tulisan di atas kue, warna, atau permintaan lainnya"></textarea>
+      </div>
+
+      <button type="submit" id="tombolKirim">
+        Kirim Pesanan
+      </button>
+
+      <div id="pesan" role="status" aria-live="polite"></div>
+
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  <p>&copy; 2026 Dapur Manis. Homemade with Love.</p>
+</footer>
+
+<script>
+  // URL proyek Supabase: tanpa "/rest/v1/" di belakangnya.
+  const SUPABASE_URL = 'https://bwjopotgqardvfvhbosa.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_L-NafCTipDRowPDD6d3jxw_kGMtzF21';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  const form = document.getElementById('formPesanan');
+  const pesan = document.getElementById('pesan');
+  const tombol = document.getElementById('tombolKirim');
+
+  // Mengatur tanggal minimal agar tidak memilih tanggal lampau
+  const tanggalInput = document.getElementById('tanggal');
+
+  const hariIni = new Date();
+  const tahun = hariIni.getFullYear();
+  const bulan = String(hariIni.getMonth() + 1).padStart(2, '0');
+  const hari = String(hariIni.getDate()).padStart(2, '0');
+
+  tanggalInput.min = `${tahun}-${bulan}-${hari}`;
+
+  // Menghapus pesan kesalahan ketika input berubah
+  form.querySelectorAll('input, select').forEach(input => {
+    input.addEventListener('input', () => {
+      const error = document.getElementById('error' +
+        input.id.charAt(0).toUpperCase() + input.id.slice(1));
+
+      if (error) error.textContent = '';
+    });
+  });
+
+  // Memproses formulir
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    pesan.textContent = '';
+    pesan.className = '';
+
+    // Menampilkan pesan kesalahan di dekat masing-masing field
+    const aturan = [
+      ['nama', 'Nama harus diisi dan minimal 3 karakter.',
+        v => v.length >= 3 && v.length <= 60],
+      ['hp', 'Nomor HP harus terdiri dari 10-13 digit.',
+        v => /^[0-9]{10,13}$/.test(v)],
+      ['menu', 'Silakan pilih jenis kue.',
+        v => ['Brownies', 'Bolu', 'Cookies', 'Dessert Box'].includes(v)],
+      ['jumlah', 'Jumlah pesanan harus antara 1-50.',
+        v => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 50],
+      ['tanggal', 'Tanggal pengambilan wajib diisi dan tidak boleh lampau.',
+        v => v !== '' && v >= tanggalInput.min],
+      ['waktu', 'Waktu pengambilan wajib diisi.',
+        v => v !== '']
+    ];
+
+    let valid = true;
+    let inputPertama = null;
+
+    aturan.forEach(([id, keterangan, cek]) => {
+      const input = document.getElementById(id);
+      const error = document.getElementById(
+        'error' + id.charAt(0).toUpperCase() + id.slice(1)
+      );
+
+      if (!cek(input.value.trim())) {
+        error.textContent = keterangan;
+        valid = false;
+        if (!inputPertama) inputPertama = input;
+      } else {
+        error.textContent = '';
+      }
+    });
+
+    if (!valid) {
+      inputPertama.focus();
+      return;
+    }
+
+    const data = {
+      nama: document.getElementById('nama').value.trim(),
+      hp: document.getElementById('hp').value.trim(),
+      menu: document.getElementById('menu').value,
+      jumlah: document.getElementById('jumlah').value,
+      tanggal: document.getElementById('tanggal').value,
+      waktu: document.getElementById('waktu').value,
+      catatan: document.getElementById('catatan').value.trim()
+    };
+
+    tombol.disabled = true;
+    tombol.textContent = 'Mengirim...';
+
+    kirimPesanan(data);
+  });
+
+  // Menyimpan pesanan ke Supabase
+  async function kirimPesanan(data) {
+    try {
+      // Cari id produk berdasarkan nama kue
+      const { data: produk, error: errorProduk } = await supabaseClient
+        .from('produk')
+        .select('id')
+        .eq('nama', data.menu)
+        .limit(1);
+
+      if (errorProduk) {
+        console.error('Error produk:', errorProduk);
+        throw new Error('Gagal membaca data produk: ' + errorProduk.message);
+      }
+      if (!produk || produk.length === 0) {
+        throw new Error('Produk "' + data.menu + '" belum ada di database.');
+      }
+
+      const { error } = await supabaseClient
+        .from('pesanan')
+        .insert({
+          nama_pelanggan: data.nama,
+          nomor_hp: data.hp,
+          produk_id: produk[0].id,
+          jumlah: Number(data.jumlah),
+          tanggal_ambil: data.tanggal,
+          waktu_ambil: data.waktu,
+          catatan: data.catatan,
+          status: 'baru'
+        });
+
+      if (error) throw new Error('Pesanan gagal disimpan: ' + error.message);
+
+      pesan.textContent = 'Terima kasih, ' + data.nama + '! Pesananmu sudah kami terima.';
+      pesan.className = 'success';
+
+      form.reset();
+      tanggalInput.min = `${tahun}-${bulan}-${hari}`;
+    } catch (err) {
+      pesan.textContent = err.message;
+      pesan.className = 'failed';
+    }
+
+    tombol.disabled = false;
+    tombol.textContent = 'Kirim Pesanan';
+  }
+</script>
+
+</body>
+</html>

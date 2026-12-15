@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dapur Manis - Halaman Pemilik</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff8f3;
+      color: #49352d;
+      line-height: 1.6;
+      text-align: center; /* semua tulisan di tengah */
+    }
+
+    .header {
+      background: #fff;
+      padding: 20px 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      border-bottom: 1px solid #f0e2d9;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #794a38;
+    }
+
+    .logo span {
+      color: #d58b69;
+    }
+
+    .header p {
+      color: #a17b68;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(100, 60, 40, 0.08);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    /* Kartu login selebar form pemesanan */
+    #login {
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #754633;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 23px;
+      color: #754633;
+      margin-bottom: 5px;
+    }
+
+    .deskripsi {
+      font-size: 13px;
+      color: #9a8174;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 14px;
+      color: #754633;
+      margin-bottom: 7px;
+      text-align: center;
+    }
+
+    /* Label yang hanya dibaca pembaca layar */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e7d8ce;
+      border-radius: 8px;
+      background: #fffdfb;
+      color: #49352d;
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+    }
+
+    select {
+      text-align-last: center;
+    }
+
+    input::placeholder {
+      color: #b9a396;
+      text-align: center;
+    }
+
+    input:focus, select:focus {
+      border-color: #c17c5d;
+      box-shadow: 0 0 0 3px rgba(193, 124, 93, 0.12);
+    }
+
+    button {
+      padding: 14px 28px;
+      background: #a96548;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button.penuh {
+      width: 100%;
+    }
+
+    button:hover {
+      background: #854d37;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #dashboard {
+      display: none;
+    }
+
+    #pesanLogin, #pesanDashboard {
+      margin-top: 15px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .error {
+      color: #d32f2f;
+    }
+
+    .success {
+      color: #23834d;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 950px;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    caption {
+      text-align: center;
+      font-weight: bold;
+      padding: 12px 0;
+      color: #754633;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #eee0d7;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    th {
+      background: #fff1e8;
+      color: #754633;
+    }
+
+    td select {
+      min-width: 115px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: #987c6c;
+      font-size: 13px;
+    }
+
+    /* Tampilan untuk layar HP */
+    @media screen and (max-width: 600px) {
+      .header {
+        padding: 16px 20px;
+      }
+
+      main {
+        margin: 30px auto;
+        padding: 0 15px;
+      }
+
+      .card {
+        padding: 22px 18px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      input, select {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">Dapur<span>Manis.</span></div>
+  <p>Halaman Pemilik Usaha</p>
+</header>
+
+<main>
+
+  <!-- Halaman Login -->
+  <section class="card" id="login">
+    <h1>Login Pemilik</h1>
+    <p class="deskripsi">
+      Silakan masuk menggunakan akun pemilik Dapur Manis.
+    </p>
+
+    <form id="formLogin">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Masukkan email"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Masukkan password"
+          required
+        >
+      </div>
+
+      <button type="submit" id="tombolLogin" class="penuh">
+        Login
+      </button>
+
+      <p id="pesanLogin" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- Dashboard Pemilik -->
+  <section id="dashboard">
+
+    <div class="card">
+      <h1>Dashboard Pemilik</h1>
+      <p class="deskripsi">
+        Selamat datang di halaman pengelolaan pesanan Dapur Manis.
+      </p>
+
+      <button type="button" id="tombolLogout">
+        Logout
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Daftar Pesanan Pelanggan</h2>
+      <p class="deskripsi">
+        Lihat dan ubah status pesanan pelanggan di sini.
+      </p>
+
+      <div class="table-container">
+        <table>
+          <caption>Data Pesanan Dapur Manis</caption>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Pelanggan</th>
+              <th>Nomor HP</th>
+              <th>Menu Kue</th>
+              <th>Jumlah</th>
+              <th>Tanggal Ambil</th>
+              <th>Waktu</th>
+              <th>Catatan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="daftarPesanan">
+            <tr>
+              <td colspan="9">Memuat pesanan...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="pesanDashboard" role="status" aria-live="polite"></p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>&copy; 2026 Dapur Manis. Homemade with Love.</p>
+</footer>
+
+<script>
+  // URL proyek Supabase: tanpa "/rest/v1/" di belakangnya.
+  const SUPABASE_URL = 'https://bwjopotgqardvfvhbosa.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_L-NafCTipDRowPDD6d3jxw_kGMtzF21';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
+    }
+  );
+
+  const loginSection = document.getElementById('login');
+  const dashboardSection = document.getElementById('dashboard');
+  const formLogin = document.getElementById('formLogin');
+  const pesanLogin = document.getElementById('pesanLogin');
+  const pesanDashboard = document.getElementById('pesanDashboard');
+  const daftarPesanan = document.getElementById('daftarPesanan');
+  const tombolLogin = document.getElementById('tombolLogin');
+
+  // Menampilkan pesan dengan aman
+  function aman(teks) {
+    return String(teks ?? '').replace(/[&<>"']/g, function(karakter) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[karakter];
+    });
+  }
+
+  // Memeriksa sesi login
+  async function periksaLogin() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+      pesanLogin.textContent = error.message;
+      pesanLogin.className = 'error';
+      return;
+    }
+
+    if (data.session) {
+      await tampilkanDashboard();
+    }
+  }
+
+  // Proses login
+  formLogin.addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    pesanLogin.textContent = '';
+    tombolLogin.disabled = true;
+    tombolLogin.textContent = 'Memproses...';
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    tombolLogin.disabled = false;
+    tombolLogin.textContent = 'Login';
+
+    if (error) {
+      pesanLogin.textContent = 'Login gagal. Periksa email dan password.';
+      pesanLogin.className = 'error';
+      return;
+    }
+
+    await tampilkanDashboard();
+  });
+
+  // Menampilkan dashboard
+  async function tampilkanDashboard() {
+    loginSection.style.display = 'none';
+    dashboardSection.style.display = 'block';
+
+    await muatPesanan();
+  }
+
+  // Mengambil data pesanan dari Supabase
+  async function muatPesanan() {
+    daftarPesanan.innerHTML =
+      '<tr><td colspan="9">Memuat pesanan...</td></tr>';
+
+    const { data, error } = await supabaseClient
+      .from('pesanan')
+      .select(`
+        id,
+        nama_pelanggan,
+        nomor_hp,
+        jumlah,
+        tanggal_ambil,
+        waktu_ambil,
+        catatan,
+        status,
+        produk (nama)
+      `)
+      .order('dibuat', { ascending: false });
+
+    if (error) {
+      daftarPesanan.innerHTML =
+        '<tr><td colspan="9">Gagal mengambil data pesanan.</td></tr>';
+
+      pesanDashboard.textContent = error.message;
+      pesanDashboard.className = 'error';
+      return;
+    }
+
+    pesanDashboard.textContent = '';
+
+    if (!data || data.length === 0) {
+      daftarPesanan.innerHTML =
+        '<tr><td colspan="9">Belum ada pesanan.</td></tr>';
+      return;
+    }
+
+    daftarPesanan.innerHTML = data.map(function(pesanan) {
+      const namaProduk = pesanan.produk
+        ? pesanan.produk.nama
+        : 'Produk tidak ditemukan';
+
+      return `
+        <tr>
+          <td>${aman(pesanan.id)}</td>
+          <td>${aman(pesanan.nama_pelanggan)}</td>
+          <td>${aman(pesanan.nomor_hp)}</td>
+          <td>${aman(namaProduk)}</td>
+          <td>${aman(pesanan.jumlah)}</td>
+          <td>${aman(pesanan.tanggal_ambil)}</td>
+          <td>${aman(pesanan.waktu_ambil)}</td>
+          <td>${aman(pesanan.catatan)}</td>
+          <td>
+            <label class="sr-only" for="status-${aman(pesanan.id)}">
+              Status pesanan
+            </label>
+            <select
+              id="status-${aman(pesanan.id)}"
+              onchange="ubahStatus(${Number(pesanan.id)}, this.value)"
+            >
+              <option value="baru" ${pesanan.status === 'baru' ? 'selected' : ''}>Baru</option>
+              <option value="diproses" ${pesanan.status === 'diproses' ? 'selected' : ''}>Diproses</option>
+              <option value="selesai" ${pesanan.status === 'selesai' ? 'selected' : ''}>Selesai</option>
+              <option value="batal" ${pesanan.status === 'batal' ? 'selected' : ''}>Batal</option>
+            </select>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Mengubah status pesanan
+  async function ubahStatus(id, status) {
+    const daftarStatus = ['baru', 'diproses', 'selesai', 'batal'];
+
+    if (!daftarStatus.includes(status)) {
+      return;
+    }
+
+    pesanDashboard.textContent = 'Menyimpan perubahan...';
+    pesanDashboard.className = '';
+
+    const { error } = await supabaseClient
+      .from('pesanan')
+      .update({ status: status })
+      .eq('id', id);
+
+    if (error) {
+      pesanDashboard.textContent =
+        'Gagal mengubah status: ' + error.message;
+      pesanDashboard.className = 'error';
+      return;
+    }
+
+    pesanDashboard.textContent = 'Status pesanan berhasil diperbarui.';
+    pesanDashboard.className = 'success';
+  }
+
+  // Proses logout
+  document.getElementById('tombolLogout').addEventListener('click', async function() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      pesanDashboard.textContent = error.message;
+      pesanDashboard.className = 'error';
+      return;
+    }
+
+    dashboardSection.style.display = 'none';
+    loginSection.style.display = 'block';
+    formLogin.reset();
+    pesanLogin.textContent = 'Kamu berhasil logout.';
+    pesanLogin.className = 'success';
+  });
+
+  // Mengecek sesi saat halaman dibuka
+  periksaLogin();
+</script>
+
+</body>
+</html>
